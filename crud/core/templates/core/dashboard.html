@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+
+{% extends 'core/base.html' %}
+
+{% block content %}
+
+<div class="dashboard-container">
+
+    <h1>Dashboard</h1>
+    <p class="subtitle">
+        Welcome <strong>{{ request.user.username }}</strong> 👋  
+        Manage students and courses efficiently.
+    </p>
+
+    <div class="stats-grid">
+
+        <div class="stat-card">
+            <h3>Total Students</h3>
+            <p>{{ students_count|default:"0" }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Total Courses</h3>
+            <p>{{ courses_count|default:"0" }}</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Status</h3>
+            <p>System Online ✅</p>
+        </div>
+
+    </div>
+
+    <div class="info-card">
+        <h2>Student Management System</h2>
+        <p>
+            Use the sidebar to:
+        </p>
+        <ul>
+            <li>📌 Add & manage students</li>
+            <li>📚 Create and assign courses</li>
+            <li>🔐 Securely logout</li>
+        </ul>
+    </div>
+
+</div>
+
+{% endblock %}
+
+</body>
+</html>

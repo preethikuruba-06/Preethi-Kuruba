@@ -1,0 +1,101 @@
+{% extends 'core/base.html' %}
+{% block title %}Students{% endblock %}
+
+{% block main_content %}
+<div class="d-flex justify-content-between">
+    <h3>Students</h3>
+    <a href="/students/add/" class="btn btn-primary">Add Student</a>
+</div>
+
+<table class="table table-hover mt-3">
+    <tr>
+        <th>Name</th>
+        <th>Email</th>
+        <th>Age</th>
+        <th>Course</th>
+        <th>Actions</th>
+    </tr>
+
+    {% for s in students %}
+    <tr>
+        <td>{{ s.full_name }}</td>
+        <td>{{ s.email }}</td>
+        <td>{{ s.age }}</td>
+        <td>{{ s.course.name }}</td>
+        <td>
+            <a href="/students/edit/{{ s.id }}/" class="btn btn-sm btn-warning">Edit</a>
+            <a href="/students/delete/{{ s.id }}/" class="btn btn-sm btn-danger"
+               onclick="return confirm('Are you sure you want to delete this student?')">
+               Delete
+            </a>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}
+
+
+
+
+
+@login_required
+def student_list(request):
+    students = Student.objects.all()
+    return render(request, 'core/student_list.html', {'students': students})
+
+
+
+
+
+@login_required
+def add_student(request):
+    courses = Course.objects.all()
+
+    if request.method == 'POST':
+        try:
+            Student.objects.create(
+                full_name=request.POST.get('full_name'),
+                email=request.POST.get('email'),
+                age=request.POST.get('age'),
+                course_id=request.POST.get('course')
+            )
+            messages.success(request, "Student added successfully")
+            return redirect('student_list')
+        except IntegrityError:
+            messages.error(request, "Email already exists")
+
+    return render(request, 'core/add_student.html', {'courses': courses})
+
+
+@login_required
+def edit_student(request, id):
+    student = get_object_or_404(Student, id=id)
+    courses = Course.objects.all()
+
+    if request.method == 'POST':
+        email = request.POST.get('email')
+
+        if Student.objects.filter(email=email).exclude(id=id).exists():
+            messages.error(request, "Email already exists")
+        else:
+            student.full_name = request.POST.get('full_name')
+            student.email = email
+            student.age = request.POST.get('age')
+            student.course_id = request.POST.get('course')
+            student.save()
+            messages.success(request, "Student updated successfully")
+            return redirect('student_list')
+
+    return render(request, 'core/edit_student.html', {
+        'student': student,
+        'courses': courses
+    })
+
+
+@require_POST
+@login_required
+def delete_student(request, id):
+    student = get_object_or_404(Student, id=id)
+    student.delete()
+    messages.success(request, "Student deleted")
+    return redirect('student_list')
