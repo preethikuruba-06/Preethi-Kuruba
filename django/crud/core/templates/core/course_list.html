@@ -1,0 +1,39 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Courses{% endblock %}
+
+{% block main_content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Courses</h3>
+    <form method="post" class="d-flex">
+        {% csrf_token %}
+        <input type="text" name="name" class="form-control me-2" placeholder="New Course" required>
+        <button type="submit" class="btn btn-primary">Add</button>
+    </form>
+</div>
+
+<table class="table table-hover">
+    <thead>
+        <tr>
+            <th>#</th>
+            <th>Course Name</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for course in courses %}
+        <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ course.name }}</td>
+            <td>
+                <a href="{% url 'delete_course' course.id %}" class="btn btn-sm btn-danger">Delete</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="3" class="text-center">No courses found</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
